@@ -232,31 +232,3 @@ DM.lectures.push({
   ]
 });
 
-/* ---------------- 9 ---------------- */
-DM.lectures.push({
-  id: "l9", code: "9", sessions: "Lab 1 + supplementary", group: "Association rules",
-  title: "Frequent patterns and association rules", taught: false, extra: true,
-  summary: "Not in the lecture handouts. Covered in Lab 1 (FPGrowth, minSup, Top-K FAE, MaxFPGrowth). Support, confidence and lift are my additions.",
-  sections: [
-{ id: "why", title: "Why this lecture is here", html: `
-<p>The text-mining overview slide lists <b>association rules</b> as a core data-mining task, and Lab 1 section 5.4.2 mines frequent patterns, but no handout teaches it. Everything below the lab summary is <span class="tag add">my addition</span>, kept short.</p>
-<p><span class="tag lab">Lab</span> Lab 1 turned each document into a <b>transaction</b> (its set of terms), then ran <b>FPGrowth</b> (PAMI library) with a <b>minimum support (minSup)</b>. Q7 compared <b>Top-K FAE</b> (keep the k most frequent patterns, no threshold) with <b>MaxFPGrowth</b> (only <b>maximal</b> patterns: frequent itemsets with no frequent superset). Lowering minSup finds more patterns and takes longer.</p>`},
-{ id: "measures", title: "Support, confidence, lift", html: `
-<div class="fx">support(X) = (transactions containing X) / (all transactions)</div>
-<div class="fx">confidence(X → Y) = support(X ∪ Y) / support(X) &nbsp; · &nbsp; lift(X → Y) = confidence(X → Y) / support(Y)</div>
-<div class="callout ex"><b>Using the transaction table from Lecture 1 (slide 22):</b> T1 {Bread, Coke, Milk}, T2 {Beer, Bread}, T3 {Beer, Diaper}, T4 {Coke, Diaper, Milk}.<br>
-{Coke} → {Milk}: support = 2/4 = <b>0.5</b>; confidence = 0.5 / 0.5 = <b>1.0</b>; lift = 1.0 / 0.5 = <b>2.0</b> (buying Coke doubles the chance of Milk).<br>
-{Beer} → {Bread}: support 1/4 = 0.25; confidence 0.25 / 0.5 = 0.5; lift 0.5 / 0.5 = <b>1.0</b> (independent).</div>
-<p>Lift &gt; 1 = positive association; = 1 independent; &lt; 1 negative.</p>`},
-{ id: "algos", title: "Apriori and FP-Growth", html: `
-<div class="algo"><b>Apriori</b><ol><li>Find frequent 1-itemsets (support ≥ minSup).</li><li>Join frequent k-itemsets to make (k+1)-candidates; <b>prune</b> any candidate with an infrequent subset (every subset of a frequent itemset is frequent).</li><li>Count support; keep the frequent ones; repeat until none.</li><li>Generate rules from frequent itemsets; keep those above a minimum confidence.</li></ol></div>
-<p><b>FP-Growth</b> (used in Lab 1) compresses transactions into an FP-tree and mines it without generating candidates, so it is usually faster than Apriori.</p>`}
-  ],
-  exam: [
-    "Confidence = support(X ∪ Y) / support(X).",
-    "Lift = confidence / support(Y); 1 means independent.",
-    "Every subset of a frequent itemset is frequent (Apriori pruning).",
-    "Lower minSup → more patterns, longer runtime."
-  ],
-  connections: ["Transaction data (L1A) is the input format.", "Document-term matrix (Lab 1) → transactions."]
-});

@@ -7,7 +7,7 @@ DM.course = {
   code: "DM2026",
   full: "Data Mining: Concepts, Techniques, and Applications (資料探勘與應用)",
   prof: "Prof. Yi-Shin Chen, NTHU",
-  exam: "Final exam: all 9 sessions, one paper cheat sheet allowed, question format not announced.",
+  exam: "Final exam: all 10 sessions, one paper cheat sheet allowed, question format not announced.",
   style: [
     "Mostly conceptual: why, which-apply, comparisons. Few calculations so far (Bayes notation, significance test).",
     "Select-all with partial credit: wrong ticks cost points. Keys accept every reasonably true option and reject absolute words (always, only, automatically, inherent).",
@@ -116,7 +116,25 @@ C: mean 60 · squared deviations 1600, 0, 1600 · variance 3200/3 = 1066.67 · �
 <h4>Data Preparation Before Classification <span class="tag quiz">Quiz</span> 0.15 / 0.2</h4>
 <figure><img src="img/q_dataprep_table.jpg" alt="Reviewer score table" loading="lazy"><figcaption>10 students, 5 reviewers. Notice student 2's "F5" from reviewer A and reviewer C's 20–99 range.</figcaption></figure>
 <ul><li><b>Q1</b> first two steps: <b>data exploration, data cleaning</b> (correct). Always look first, then fix; "F5" is invalid.</li>
-<li><b>Q2</b> after the scatter plot: <b>remove outliers AND normalize each reviewer's scores.</b> You chose only normalize. Reviewer C's range needs per-reviewer normalization, and extreme single scores would distort the means and standard deviations.</li></ul>`}
+<li><b>Q2</b> after the scatter plot: <b>remove outliers AND normalize each reviewer's scores.</b> You chose only normalize. Reviewer C's range needs per-reviewer normalization, and extreme single scores would distort the means and standard deviations.</li></ul>
+<h4>After-Class Exercises for 09/14 <span class="tag quiz">Quiz</span> 0.83 / 1</h4>
+<ul><li>Why identify attribute types correctly: <b>accurate and meaningful data analysis; meaningful visualization and reporting</b>. Not "increase the database size" or "speed up data input".</li>
+<li>Zip codes compared mathematically → <b>treated as ratio</b> (the option is cut off as "ra…" in the screenshot); implying a nonexistent order → <b>treated as ordinal</b>; inefficient queries because stored as unique, unrelated categories → <b>treated as nominal</b> (you picked interval). Unused option: interval.</li></ul>
+<h4>Data Matrix vs. Document Data <span class="tag quiz">Quiz</span> 0.43 / 0.5</h4>
+<ul><li>Data matrix: <b>numerical values; tabular format; primarily used for statistical analysis and ML models</b>. Not "unstructured text".</li>
+<li>Document datasets: <b>paragraphs, sentences, words; may need NLP; used for text analysis and information retrieval</b>. Not "structured numerical data", and the key also rejects "organized in rows and columns" (you ticked it). <span class="tag odd">Odd key</span> the slides do turn documents into term vectors (rows and columns); the quiz means the raw documents.</li>
+<li>Match: customer-review sentiment → <b>document</b>; stock-price prediction from history → <b>data matrix</b>; news recommendations from reading history → <b>document</b>; statistical model of sales factors → <b>data matrix</b>.</li></ul>
+<h4>KDD Phase Identification for Course Topics Survey <span class="tag quiz">Quiz</span> 0.4 / 0.9</h4>
+<p>Which KDD phases (pre-processing, data mining, evaluation) does each course part involve? Official key:</p>
+<div class="tbl"><table><thead><tr><th>Course part</th><th>Pre-processing</th><th>Data mining</th><th>Evaluation</th></tr></thead><tbody>
+<tr><td>Introduction and Data</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Classification</td><td></td><td>✓</td><td>✓</td></tr><tr><td>Text Mining</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Lab Assignment 1</td><td>✓</td><td></td><td>✓</td></tr><tr><td>Lab Assignment 2</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Clustering</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>Project Process Report</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Association Rules</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Paper presentation, final exam, final demo</td><td>✓</td><td>✓</td><td>✓</td></tr></tbody></table></div>
+<p class="small muted">A survey of the professor's course design, so these are his judgments rather than rules; learn his pattern (Classification has no pre-processing, Lab 1 no data mining, Clustering no evaluation).</p>
+<h4>Assessing Academic Data Quality <span class="tag quiz">Quiz</span> 0.1 / 0.2</h4>
+<p>Average teaching-evaluation scores by college, Academic Year 114 (semester 1 / semester 2): Humanities and Social Sciences 4.67 / 4.67; Engineering 4.43 / 4.50; Science 4.44 / 4.53; Life Sciences and Medicine 4.61 / 4.64; Tsinghua College 4.66 / 4.67; Management 4.64 / 4.66; Education 4.54 / 4.54; Arts 4.64 / 4.66; EECS 4.54 / 4.55; overall 4.57 / 4.60.</p>
+<ul><li>Can we conclude Tsinghua College and Humanities (top two) really have the best teaching? <b>False.</b></li>
+<li>Problems in interpreting the data: <b>inconsistent psychological thresholds across colleges</b> (one college's "Strongly Agree" may be another's "Agree") and <b>lack of equal intervals</b> (the gap between "Agree" and "Strongly Agree" is not proven equal to "Neutral"–"Agree": the scale is <b>ordinal</b>, so averaging is questionable). Not "data homogeneity: mean can't be computed because students have different GPAs", not "departmental homogeneity" (you ticked both).</li></ul>`}
   ],
   exam: [
     "A number is not automatically ratio: zip code is nominal, °C is interval.",
@@ -265,8 +283,20 @@ All close to their maximum: the set is very mixed.</div>`},
 <p>I = an impurity measure (entropy, Gini or error); N(v<sub>j</sub>) = records in child j; N = records at the parent. <b>Choose the attribute with the highest gain.</b></p>
 <div class="callout ex"><b>Slide 23 example (income):</b> parent entropy 0.94 (14 records). Children: 4 records with entropy 1 (2/2 split), 6 with 0.92 (4/2), 4 with 0.81 (3/1).<br>
 I(income) = 4/14 × 1 + 6/14 × 0.918 + 4/14 × 0.811 = 0.286 + 0.394 + 0.232 = <b>0.911</b><br>
-Gain(income) = 0.940 − 0.911 = <b>0.029 ≈ 0.03</b> (low: income barely helps).<br>
-The 14-record dataset is not in the handout; the class split 9/5 gives entropy 0.940 <span class="tag add">my addition</span>.</div>
+Gain(income) = 0.940 − 0.911 = <b>0.029 ≈ 0.03</b> (low: income barely helps).</div>
+<p><b>The full 14-record dataset</b> comes from the "Limitation of Information Gain" quiz <span class="tag quiz">Quiz</span> (9 yes, 5 no):</p>
+<table><thead><tr><th>Age</th><th>Income</th><th>Student</th><th>Credit</th><th>Buys computer</th></tr></thead><tbody>
+<tr><td>21…30</td><td>high</td><td>no</td><td>excellent</td><td>no</td></tr><tr><td>&lt;=20</td><td>high</td><td>no</td><td>fair</td><td>no</td></tr><tr><td>31…40</td><td>high</td><td>no</td><td>fair</td><td>yes</td></tr><tr><td>31…40</td><td>high</td><td>yes</td><td>fair</td><td>yes</td></tr>
+<tr><td>31…40</td><td>low</td><td>yes</td><td>excellent</td><td>yes</td></tr><tr><td>41…50</td><td>low</td><td>yes</td><td>excellent</td><td>no</td></tr><tr><td>&lt;=20</td><td>low</td><td>yes</td><td>fair</td><td>yes</td></tr><tr><td>&gt;50</td><td>low</td><td>yes</td><td>fair</td><td>yes</td></tr>
+<tr><td>&gt;50</td><td>medium</td><td>no</td><td>excellent</td><td>no</td></tr><tr><td>31…40</td><td>medium</td><td>no</td><td>excellent</td><td>yes</td></tr><tr><td>21…30</td><td>medium</td><td>yes</td><td>excellent</td><td>yes</td></tr><tr><td>21…30</td><td>medium</td><td>no</td><td>fair</td><td>no</td></tr>
+<tr><td>41…50</td><td>medium</td><td>no</td><td>fair</td><td>yes</td></tr><tr><td>41…50</td><td>medium</td><td>yes</td><td>fair</td><td>yes</td></tr></tbody></table>
+<div class="callout ex"><b>All four gains</b> (checked by code):<br>
+<b>Age</b> (5 values): &lt;=20 1/1, 21…30 1/2, 31…40 4/0, 41…50 2/1, &gt;50 1/1 (yes/no) → gain <b>0.261</b> (the quiz says 0.26)<br>
+<b>Student</b>: yes 6/1, no 3/4 → gain <b>0.152</b> (quiz: 0.151)<br>
+<b>Credit rating</b>: fair 6/2, excellent 3/3 → gain <b>0.048</b><br>
+<b>Income</b>: high 2/2, medium 4/2, low 3/1 → gain <b>0.029</b><br>
+Age wins, but partly because it has the most values.</div>
+<p><b>Limitation of information gain</b> <span class="tag quiz">Quiz</span>: a gain is low when each value's class distribution looks like the parent's (income). It is higher when some value has a very different distribution (31…40 is all yes) and when the partitions are equal-sized (student 7/7). It is biased toward attributes with many values: Age has 5 values, so many small, purer partitions inflate its gain.</p>
 <p>Trap <span class="tag add">my addition</span>: always weight each child by its size; information gain favors attributes with many values.</p>
 <p><b>Decision tree pros:</b> inexpensive to build; very fast to classify; easy to interpret when small; accuracy comparable on simple data sets; easy to generate rules. <b>Cons:</b> overfitting; rectangular (axis-parallel) partitions handle correlated features poorly; can be large (pruning needed); not good with streaming data.</p>`},
 { id: "metrics", title: "Confusion matrix and metrics", html: `
@@ -307,8 +337,17 @@ Simple interval p ± 1.96√(p(1−p)/n) <span class="tag add">my addition</span
 { id: "quiz", title: "Quizzes for this lecture", html: `
 <h4>Overfitting (Oct 5) <span class="tag quiz">Quiz</span> 0.15 / 0.3</h4>
 <ul><li>Q1 overfitting region: <b>B</b> (underfitting = A).</li><li>Q2 causes: <b>noise, training set too small, memorizing too well, too many parameters</b>. Not "testing size too huge" (you ticked it) or "deep learning".</li></ul>
-<h4>Significance Testing 10/05 <span class="tag quiz">Quiz</span></h4><p>See the worked example above. The question itself was not in the screenshots.</p>
-<h4>After Class Exercises 10/05</h4><p>Locked; questions not in the screenshots.</p>`}
+<h4>After-Class Exercise on Significance Testing of 10/05 <span class="tag quiz">Quiz</span> 0 / 0.1</h4>
+<p>Election on November 28, 2026. Honey Times: Candidate Safer at 40% (survey of 200). Daily Yesterday: 50% (survey of 100). Both at 95% confidence.</p>
+<ul><li>"Based on significance testing, can we conclude Candidate Safer has a higher support rate in Honey Times compared to Daily Yesterday?" → <b>False</b> (you answered True). The intervals [33.2%, 46.8%] and [40.2%, 59.8%] overlap, so neither poll shows a significantly different support rate.</li></ul>
+<h4>After Class Exercises of 10/05 <span class="tag quiz">Quiz</span> 0.13 / 0.2</h4>
+<ul><li>Top three complications in classification tasks: <b>class imbalance, model interpretability, noise and outliers</b>. Not algorithm choice (you ticked it), not parameter tuning.</li>
+<li>Match (all correct): medical diagnosis needs to understand the model's reasoning → <b>model interpretability</b>; fine-tuning parameters → <b>parameter tuning</b>; poor lighting or occlusion in images → <b>noise and outliers</b>; unsure whether to use deep learning or SVM → <b>algorithm choice</b>; fraud much rarer than legitimate transactions → <b>class imbalance</b>.</li></ul>
+<h4>Limitation of Information Gain <span class="tag quiz">Quiz</span> 0.1 / 0.3</h4>
+<ul><li>Income gain 0.03: <b>the class distribution of each attribute value is similar to that of the parent</b>.</li>
+<li>Student gain 0.151: <b>a value's class distribution differs significantly from the parent's; the partitions are of equal size</b> (you picked "similar distribution").</li>
+<li>Age gain 0.26: <b>a significantly different class distribution exists; the number of classes (attribute values) is excessively high</b>.</li>
+<li>Survey (no points): is choosing Age influenced by information gain's bias toward multi-valued attributes? The key shows <b>Strongly Agree</b>.</li></ul>`}
   ],
   exam: [
     "Entropy max is 1 (2 classes), Gini and error max 0.5.",

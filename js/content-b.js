@@ -76,7 +76,16 @@ Base-rate trap: most positive results come from the 99% without the defect. Thom
 <ul><li>Q1 NN challenges CNNs address: <b>poor spatial locality; manual feature engineering for images; too many parameters in fully connected nets</b>. Not interpretability.</li>
 <li>Q2 fully connected limits reduced: <b>large input dimensionality; sensitivity to small shifts; difficulty extracting hierarchical features; high training-data needs</b>. Not bias in training data.</li>
 <li>Q3 helpful CNN properties: <b>the same filter detects a feature anywhere (weight sharing); filters learn edges and textures automatically</b>. Not long-range sequence dependencies (that is attention/RNN); CNNs don't remove bias.</li></ul>
-<h4>Classification and Life Philosophy</h4><p>5 opinion questions; only the instructions were screenshotted.</p>`}
+<h4>After-Class Exercises of 10/12/2026 <span class="tag quiz">Quiz</span> 0.2 / 0.2</h4>
+<ul><li>With limited data, neural networks <b>have the potential to memorize the data rather than generalize</b>. Not: always outperform traditional ML, better interpretability than decision trees, less computational power.</li>
+<li>Match: classifies a cat correctly but can't explain why → <b>black-box nature</b>; trained on cat images, calls all four-legged animals cats → <b>overfitting</b>; a smartphone struggling to run a deep model in real time → <b>high computational requirements</b> (option text cut off as "High computational re…").</li></ul>
+<h4>Classification and Life Philosophy <span class="tag quiz">Quiz</span> 0.2 / 0.5</h4>
+<p class="small muted">The professor notes these are intentionally open, and the keys are his own perceptions.</p>
+<ul><li>"Memorization and imitation do not equate to true ability" → <b>limitation of accuracy; overfitting problems in classification</b>. Not greedy algorithm (you ticked it), not information gain.</li>
+<li>"Patience is the key" → <b>data preparation; convolutional neural network</b>. Not greedy algorithm, not Naive Bayes.</li>
+<li>"Aging is not 'lost youth' but a new stage of opportunity and strength" → <b>perceptrons</b> only. Not CNN or kNN (you ticked both), not test of significance.</li>
+<li>"We learn wisdom from failure much more than from success…" → <b>backpropagation; data preparation</b>. Not Naive Bayes, not random forest.</li>
+<li>Voltaire, "Those who can make you believe absurdities can make you commit atrocities" → NN limitations: <b>susceptibility to biased or misleading training data; tendency to overfit patterns without true understanding</b>. Not scaling difficulty, not computational cost.</li></ul>`}
   ],
   exam: [
     "P(A | B): the given/if part goes after the bar.",
@@ -150,7 +159,10 @@ tf(text, d2) = 2/4 = 0.5 → tf-idf = 0.5 × 1.477 = <b>0.739</b>: "text" is the
 <h4>Addressing BOW Limitations with Word2Vec <span class="tag quiz">Quiz</span> full marks</h4>
 <ul><li>Q1 BOW limits Word2Vec fixes: <b>high dimensionality, no semantic meaning, lost context between adjacent words</b>. Not misspellings (that is FastText).</li>
 <li>Q2 why Word2Vec over TF-IDF: <b>denser representation, semantic relationships</b>.</li>
-<li>Q3 match: semantic relationships, continuous vector space, context through surrounding words = <b>Word2Vec</b>; discrete high-dimensional entities, each word independent, fails to capture semantics = <b>BOW</b>.</li></ul>`}
+<li>Q3 match: semantic relationships, continuous vector space, context through surrounding words = <b>Word2Vec</b>; discrete high-dimensional entities, each word independent, fails to capture semantics = <b>BOW</b>.</li></ul>
+<h4>After Class Exercises of 10/19 <span class="tag quiz">Quiz</span> 0.6 / 1</h4>
+<ul><li>Directly uses word frequency in a document → <b>BOW</b>. Represents words as vectors based on their context in sentences → <b>Word2Vec</b>. Usually results in sparse vectors → <b>BOW</b> (you picked Word2Vec). Can capture word analogies → <b>Word2Vec</b> (you picked BOW). Does not capture the order of words or semantics → <b>BOW</b>.</li>
+<li>Why: BOW gives one dimension per vocabulary word, mostly zeros (sparse). Word2Vec's dense vectors support analogies like king − man + woman ≈ queen <span class="tag add">my example</span>.</li></ul>`}
   ],
   exam: [
     "Bag of words ignores order: 'teacher criticized student' = 'student criticized teacher'.",

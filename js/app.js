@@ -169,7 +169,7 @@ function viewHome() {
       <div class="row"><button class="btn pri" data-set="all">10 random questions</button><button class="btn" data-set="quiz">10 quiz-style</button>${wrong.length ? `<button class="btn" data-set="wrong">Redo ${wrong.length} wrong</button>` : ""}</div></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>How this professor writes questions</h3><ul>${DM.course.style.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
-  $$("[data-set]", VIEW).forEach(b => b.onclick = () => startSet(b.dataset.set));
+  $$("[data-set]", VIEW).forEach(b => b.onclick = () => startSet(b.dataset.set, "10"));
 }
 
 /* ---------- library ---------- */
@@ -207,6 +207,7 @@ function viewLecture(id) {
   <div class="exambox"><h3>Important exam points</h3><ul>${l.exam.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
   ${l.connections ? `<h4>Connections to other lectures</h4><ul>${l.connections.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
   <h2 id="${id}-practice">Practice for ${esc(l.code)}</h2><p class="muted small">Answers stay hidden until you submit. Wrong answers are saved to your weak list.</p>
+  <div class="row" style="margin-bottom:8px"><button class="btn pri sm" id="lecSet">Practice all ${qs.length} as a scored set</button><button class="btn sm" id="lecQuizOnly">Only NTU COOL quiz questions</button></div>
   <div id="lecQs">${qs.map(qHTML).join("")}</div>
   <div class="pn">${prev ? `<a class="btn" href="#lec-${prev.id}">← ${esc(prev.code)}</a>` : "<span></span>"}${next ? `<a class="btn" href="#lec-${next.id}">${esc(next.code)} →</a>` : ""}</div></div>`;
   $("#doneBtn").onclick = () => { S.done[id] ? delete S.done[id] : (S.done[id] = Date.now()); save(); viewLecture(id); toast(S.done[id] ? "Lecture marked completed" : "Marked not completed"); };
@@ -222,6 +223,8 @@ function viewLecture(id) {
     b.setAttribute("aria-pressed", !!S[kind][key]); save();
     toast(kind === "bookmarks" ? (S[kind][key] ? "Bookmarked" : "Bookmark removed") : kind === "difficult" ? (S[kind][key] ? "Marked difficult" : "Unmarked") : (S[kind][key] ? "Added to revision list" : "Removed from revision list"));
   });
+  $("#lecSet").onclick = () => startSet("lecture:" + id, "all");
+  $("#lecQuizOnly").onclick = () => { pf = { lec: id, sub: "", type: "", diff: "", src: "quiz", only: "", kw: "", size: pf.size }; currentSet = null; go("practice"); };
   wireQs($("#lecQs"));
 }
 
@@ -243,8 +246,9 @@ function qHTML(q) {
   } else if (q.type === "match") {
     body = q.items.map((it, i) => `<div class="mrow" data-i="${i}"><span>${esc(it[0])}</span><select aria-label="Match for ${esc(it[0])}"><option value="">Choose…</option>${q.choices.map(c => `<option>${esc(c)}</option>`).join("")}</select></div>`).join("");
   }
-  return `<article class="q" data-q="${q.id}"><div class="qmeta"><span class="badge">${TYPE[q.type]}</span><span class="badge">${DIFF[q.diff]}</span><span class="badge ${q.src.startsWith("Quiz") ? "red" : ""}">${esc(q.src)}</span>${lec ? `<span class="badge">${esc(lec.code)}</span>` : ""}${a ? `<span class="badge ${a.ok ? "ok" : "red"}">Last: ${a.ok ? "correct" : "wrong"}</span>` : ""}</div>
-  <div class="prompt">${esc(q.prompt)}</div>${q.img ? `<img class="qimg" src="${q.img}" alt="Question figure" loading="lazy">` : ""}${body}
+  const sec = lec && lec.sections.find(x => x.id === q.sub);
+  return `<article class="q" data-q="${q.id}"><div class="qmeta"><span class="badge">${TYPE[q.type]}</span><span class="badge">${DIFF[q.diff]}</span><span class="badge ${q.src.startsWith("Quiz") ? "red" : ""}">${esc(q.src)}</span>${lec ? `<span class="badge">${esc(lec.code)}${sec && sec.id !== "quiz" ? " · " + esc(sec.title) : ""}</span>` : ""}${a ? `<span class="badge ${a.ok ? "ok" : "red"}">Last: ${a.ok ? "correct" : "wrong"}</span>` : ""}</div>
+  <div class="prompt">${esc(q.prompt)}</div>${q.html || ""}${q.img ? `<img class="qimg" src="${q.img}" alt="Question figure" loading="lazy">` : ""}${body}
   <div class="row" style="margin-top:12px"><button class="btn blue sm" data-act="submit">Submit</button></div><div class="fbwrap"></div></article>`;
 }
 function record(q, ok) {
@@ -296,25 +300,42 @@ function grade(card) {
   record(q, ok);
   $$("input,select,textarea", card).forEach(x => x.disabled = true);
   $("[data-act=submit]", card).disabled = true;
-  fb.innerHTML = `<div class="fb ${ok ? "good" : "bad"}"><b>${msg}</b>${q.explain ? esc(q.explain) : ""}</div>` + retryBtn();
+  fb.innerHTML = `<div class="fb ${ok ? "good" : "bad"}"><b>${msg}</b>${q.explain ? esc(q.explain) : ""}${keyNote(q)}</div>` + retryBtn();
   wireRetry(card);
+}
+// says where the answer key came from: the professor's ntu cool key, the slides, or claude
+function keyNote(q) {
+  const where = q.src.startsWith("Quiz") ? "Official answer from the NTU COOL key" : q.ai ? "AI-generated solution (not an official professor answer)" : /Practice/.test(q.src) ? "Practice question written by Claude; answer by Claude" : "Answer from the lecture slides";
+  return `<div class="small muted" style="margin-top:6px">${where}${q.ref ? " · " + esc(q.ref) : ""}</div>`;
 }
 const retryBtn = () => `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="retry">Try again</button></div>`;
 function wireRetry(card) { const b = $("[data-act=retry]", card); if (b) b.onclick = () => { const q = Q.find(x => x.id === card.dataset.q); const n = document.createElement("div"); n.innerHTML = qHTML(q); card.replaceWith(n.firstElementChild); wireQs($(`[data-q="${q.id}"]`).parentElement); }; }
 function wireQs(scope) { $$("[data-act=submit]", scope).forEach(b => { if (!b._w) { b._w = 1; b.onclick = () => grade(b.closest(".q")); } }); }
 
 /* ---------- practice center ---------- */
-let pf = { lec: "", type: "", diff: "", src: "", only: "" }, currentSet = null;
+let pf = { lec: "", sub: "", type: "", diff: "", src: "", only: "", kw: "", size: "10" }, currentSet = null;
 function pool() {
-  return Q.filter(q => (!pf.lec || q.lec === pf.lec) && (!pf.type || q.type === pf.type) && (!pf.diff || q.diff === +pf.diff) &&
+  const kw = pf.kw.trim().toLowerCase();
+  return Q.filter(q => (!pf.lec || q.lec === pf.lec) && (!pf.sub || q.sub === pf.sub) && (!pf.type || q.type === pf.type) && (!pf.diff || q.diff === +pf.diff) &&
     (!pf.src || (pf.src === "quiz" ? q.src.startsWith("Quiz") : !q.src.startsWith("Quiz"))) &&
-    (!pf.only || (pf.only === "wrong" ? S.wrong[q.id] && !S.wrong[q.id].fixed : pf.only === "new" ? !S.attempts[q.id] : true)));
+    (!pf.only || (pf.only === "wrong" ? S.wrong[q.id] && !S.wrong[q.id].fixed : pf.only === "new" ? !S.attempts[q.id] : true)) &&
+    // keyword search looks at the question text, its options and where it came from, never the answer
+    (!kw || [q.prompt, q.src, (q.options || []).join(" "), (q.items || []).map(x => x[0]).join(" ")].join(" ").toLowerCase().includes(kw)));
 }
-function startSet(kind) {
-  let p = kind === "quiz" ? Q.filter(q => q.src.startsWith("Quiz")) : kind === "wrong" ? Q.filter(q => S.wrong[q.id] && !S.wrong[q.id].fixed) : kind === "filtered" ? pool() : Q.slice();
-  p = p.slice().sort(() => Math.random() - .5).slice(0, 10);
+// kind: quiz | wrong | filtered | all | lecture:<id> | semester
+function startSet(kind, sizeOverride) {
+  let p, label;
+  if (kind === "quiz") { p = Q.filter(q => q.src.startsWith("Quiz")); label = "Quiz-style set"; }
+  else if (kind === "wrong") { p = Q.filter(q => S.wrong[q.id] && !S.wrong[q.id].fixed); label = "Redo wrong answers"; }
+  else if (kind === "filtered") { p = pool(); label = "Filtered set"; }
+  else if (kind.startsWith("lecture:")) { const l = lecById(kind.slice(8)); p = Q.filter(q => q.lec === l.id); label = "All of " + l.code + " · " + l.title; }
+  else if (kind === "semester") { p = Q.slice(); label = "Whole semester"; }
+  else { p = Q.slice(); label = "Random set"; }
+  const size = sizeOverride || pf.size;
+  p = p.slice().sort(() => Math.random() - .5);
+  if (size !== "all") p = p.slice(0, +size);
   if (!p.length) { toast("No questions match"); return; }
-  currentSet = { ids: p.map(q => q.id), res: {}, label: kind === "quiz" ? "Quiz-style set" : kind === "wrong" ? "Redo wrong answers" : kind === "filtered" ? "Filtered set" : "Random set" };
+  currentSet = { ids: p.map(q => q.id), res: {}, label };
   go("practice");
 }
 function setProgress(id, ok) {
@@ -328,26 +349,43 @@ function setProgress(id, ok) {
     if (bar) bar.insertAdjacentHTML("beforeend", `<b>Score saved: ${c}/${n}</b>`);
   }
 }
+function drawQList() {
+  const list = currentSet ? currentSet.ids.map(id => Q.find(q => q.id === id)) : pool();
+  $("#qcount").textContent = currentSet ? "" : `${list.length} question${list.length === 1 ? "" : "s"} match`;
+  $("#qlist").innerHTML = list.map(qHTML).join("") || `<p class="muted">No questions match these filters.</p>`;
+  wireQs($("#qlist"));
+}
 function viewPractice() {
   const opt = (arr, v) => arr.map(([val, lab]) => `<option value="${val}" ${String(v) === String(val) ? "selected" : ""}>${esc(lab)}</option>`).join("");
-  const st = qStats();
+  const st = qStats(), lec = lecById(pf.lec);
+  const subs = lec ? lec.sections.filter(x => Q.some(q => q.lec === lec.id && q.sub === x.id)) : [];
   VIEW.innerHTML = `<h1>Practice &amp; quiz center</h1>
-  <p class="muted">${Q.length} questions: every NTU COOL quiz question in this course, the slides' worked exercises, and new practice questions. Answers appear only after you submit.</p>
+  <p class="muted">${Q.length} questions: every NTU COOL quiz question you've sent (${Q.filter(q => q.src.startsWith("Quiz")).length}), the slides' worked exercises, and practice questions. Answers appear only after you submit.</p>
   <div class="stats" style="max-width:560px"><div class="stat"><b>${st.tried}</b><span>tried</span></div><div class="stat"><b>${st.ok}</b><span>correct last try</span></div><div class="stat"><b>${openWrong().length}</b><span>to redo</span></div></div>
+  <div class="toolbar"><input type="search" id="fKw" placeholder="Search questions by keyword (e.g. FP-tree, zip code, overfitting)" value="${esc(pf.kw)}" aria-label="Search questions"></div>
   <div class="toolbar">
     <select id="fLec" aria-label="Lecture"><option value="">All lectures</option>${opt(L.map(l => [l.id, l.code + " · " + l.title]), pf.lec)}</select>
+    ${lec ? `<select id="fSub" aria-label="Subtopic"><option value="">All subtopics</option>${opt(subs.map(x => [x.id, x.id === "quiz" ? "Other quiz questions" : x.title]), pf.sub)}</select>` : ""}
     <select id="fType" aria-label="Type"><option value="">All types</option>${opt(Object.entries(TYPE), pf.type)}</select>
     <select id="fDiff" aria-label="Difficulty"><option value="">All levels</option>${opt([[1, "Basic"], [2, "Intermediate"], [3, "Advanced"], [4, "Professor-level"]], pf.diff)}</select>
     <select id="fSrc" aria-label="Source"><option value="">All sources</option>${opt([["quiz", "NTU COOL quizzes"], ["other", "Slides & practice"]], pf.src)}</select>
     <select id="fOnly" aria-label="Show"><option value="">Everything</option>${opt([["new", "Not tried yet"], ["wrong", "My wrong answers"]], pf.only)}</select>
   </div>
-  <div class="row"><button class="btn pri" id="setF">Practice set of 10 from these filters</button><button class="btn" id="setAll">10 random</button>${currentSet ? `<button class="btn" id="endSet">End set</button>` : ""}</div>
+  <div class="row"><select id="fSize" aria-label="Set size" class="btn">${opt([["10", "Sets of 10"], ["20", "Sets of 20"], ["all", "All matching"]], pf.size)}</select>
+    <button class="btn pri" id="setF">Practice set from these filters</button>
+    ${lec ? `<button class="btn" id="setLec">All ${Q.filter(q => q.lec === lec.id).length} questions of ${esc(lec.code)}</button>` : ""}
+    <button class="btn" id="setSem">Whole semester (${Q.length})</button>${currentSet ? `<button class="btn" id="endSet">End set</button>` : ""}</div>
   ${currentSet ? `<div class="setbar" id="setbar"><span>${esc(currentSet.label)}: ${Object.keys(currentSet.res).length}/${currentSet.ids.length} answered</span></div>` : ""}
-  <div id="qlist">${(currentSet ? currentSet.ids.map(id => Q.find(q => q.id === id)) : pool()).map(qHTML).join("") || `<p class="muted">No questions match these filters.</p>`}</div>`;
-  [["fLec", "lec"], ["fType", "type"], ["fDiff", "diff"], ["fSrc", "src"], ["fOnly", "only"]].forEach(([id, k]) => $("#" + id).onchange = e => { pf[k] = e.target.value; currentSet = null; viewPractice(); });
-  $("#setF").onclick = () => startSet("filtered"); $("#setAll").onclick = () => startSet("all");
+  <p class="small muted" id="qcount"></p><div id="qlist"></div>`;
+  [["fLec", "lec"], ["fSub", "sub"], ["fType", "type"], ["fDiff", "diff"], ["fSrc", "src"], ["fOnly", "only"]].forEach(([id, k]) => { const el = $("#" + id); if (el) el.onchange = e => { pf[k] = e.target.value; if (k === "lec") pf.sub = ""; currentSet = null; viewPractice(); }; });
+  $("#fSize").onchange = e => { pf.size = e.target.value; };
+  // redraw only the list while typing so the search box keeps focus
+  let t; $("#fKw").oninput = e => { clearTimeout(t); t = setTimeout(() => { pf.kw = e.target.value; currentSet = null; const b = $("#setbar"); if (b) b.remove(); drawQList(); }, 200); };
+  $("#setF").onclick = () => startSet("filtered");
+  $("#setSem").onclick = () => startSet("semester", "all");
+  if ($("#setLec")) $("#setLec").onclick = () => startSet("lecture:" + lec.id, "all");
   if ($("#endSet")) $("#endSet").onclick = () => { currentSet = null; viewPractice(); };
-  wireQs($("#qlist"));
+  drawQList();
 }
 
 /* ---------- formula & algorithm bank ---------- */
@@ -395,7 +433,7 @@ function viewWeak() {
   $$("[data-rm]", VIEW).forEach(b => b.onclick = () => { delete S[b.dataset.rm][b.dataset.k]; save(); viewWeak(); });
   $$("[data-goto]", VIEW).forEach(a => a.onclick = e => { e.preventDefault(); go("lec-" + a.dataset.goto, a.dataset.sec ? a.dataset.goto + "-" + a.dataset.sec : null); });
   $("#addWeak").onsubmit = e => { e.preventDefault(); const t = $("#wTopic").value.trim(); if (!t) return; S.difficult["u:" + Date.now()] = { lec: $("#wLec").value, topic: t, note: "added by you", ts: Date.now() }; save(); viewWeak(); };
-  if ($("#redo")) $("#redo").onclick = () => startSet("wrong");
+  if ($("#redo")) $("#redo").onclick = () => startSet("wrong", "all");
   wireQs($("#wq"));
 }
 
@@ -453,7 +491,7 @@ L.forEach(l => l.sections.forEach(s => IDX.push({ kind: "Lecture " + l.code, tit
 DM.formulas.forEach(f => IDX.push({ kind: "Formula", title: f.name, text: strip([f.f, f.vars, f.when, f.ex].join(" ")), go: () => { ff = { q: "", topic: "" }; go("formulas", f.id); } }));
 DM.algorithms.forEach(a => IDX.push({ kind: "Algorithm", title: a.name, text: a.steps.join(" "), go: () => go("formulas", a.id) }));
 DM.glossary.forEach(g => IDX.push({ kind: "Glossary", title: g[0], text: g[1], go: () => go("revision", "rv-gloss") }));
-Q.forEach(q => IDX.push({ kind: "Question · " + (lecById(q.lec) || {}).code, title: q.prompt.slice(0, 90), text: q.prompt, go: () => { pf = { lec: q.lec, type: "", diff: "", src: "", only: "" }; currentSet = null; go("practice", null); } }));
+Q.forEach(q => IDX.push({ kind: "Question · " + (lecById(q.lec) || {}).code, title: q.prompt.slice(0, 90), text: q.prompt, go: () => { pf = { lec: q.lec, sub: q.sub, type: "", diff: "", src: "", only: "", kw: q.prompt.slice(0, 40), size: pf.size }; currentSet = null; go("practice", null); } }));
 const ov = $("#overlay"), si = $("#sInput"), sr = $("#sRes");
 let hits = [], selI = 0;
 function openSearch() { ov.classList.add("open"); si.value = ""; sr.innerHTML = `<p class="muted small" style="padding:10px">Type at least 2 letters. Searches every lecture section, formula, algorithm, glossary term and question.</p>`; setTimeout(() => si.focus(), 30); }

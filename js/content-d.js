@@ -57,8 +57,18 @@ DM.formulas = [
  { id:"f-bss", lec:"l8", topic:"Cluster validity", name:"BSS (separation)", f:"BSS = Σ<sub>i</sub> |C<sub>i</sub>| (m − m<sub>i</sub>)<sup>2</sup>", vars:"m overall mean; |C<sub>i</sub>| size", when:"How far apart clusters are.", ex:"207.4; SSE + BSS = total = 403.4.", mist:"Weight by cluster size." },
  { id:"f-sil", lec:"l8", topic:"Cluster validity", name:"Silhouette coefficient", f:"s = 1 − a/b (a &lt; b); &nbsp; s = b/a − 1 (a ≥ b)", vars:"a avg distance within own cluster; b min avg distance to another cluster", when:"Per-point and overall cluster quality.", ex:"a = 1, b = 7 → 0.857.", mist:"b uses the nearest other cluster (minimum)." },
  { id:"f-grubbs", lec:"l8", topic:"Outliers", name:"Grubbs' test", f:"G = max|X − X̄| / s", vars:"X̄ mean, s standard deviation", when:"One univariate outlier, normal data.", ex:"2,3,3,4,4,5,15 → G = 2.215.", mist:"Remove one outlier at a time and repeat." },
- { id:"f-assoc", lec:"l9", topic:"Association rules", name:"Support, confidence, lift", add:true, f:"conf(X→Y) = sup(X ∪ Y) / sup(X); &nbsp; lift = conf / sup(Y)", vars:"sup = fraction of transactions",
-   when:"Rule strength.", ex:"{Coke}→{Milk}: sup 0.5, conf 1.0, lift 2.0.", mist:"Lift 1 = independent." }
+ { id:"f-sup", lec:"l9", topic:"Association rules", name:"Support count, support, confidence", f:"σ(X) = number of transactions containing X; &nbsp; s(X → Y) = σ(X ∪ Y) / N; &nbsp; c(X → Y) = σ(X ∪ Y) / σ(X)", vars:"N transactions; X ∪ Y = transactions containing both",
+   when:"Finding frequent itemsets and strong rules.", ex:"{Milk, Diaper} → {Beer}: s = 2/5 = 0.4, c = 2/3 = 0.67.", mist:"Confidence divides by σ(X), the left-hand side, not by σ(Y)." },
+ { id:"f-lat", lec:"l9", topic:"Association rules", name:"Candidate count and brute-force cost", f:"2<sup>d</sup> candidate itemsets; &nbsp; brute force O(N M w), M = 2<sup>d</sup>", vars:"d items; N transactions; M candidates; w max transaction width", when:"Why brute force fails.", ex:"100 items in one pattern → 2<sup>100</sup> − 1 ≈ 1.27 × 10<sup>30</sup> candidates.", mist:"—" },
+ { id:"f-anti", lec:"l9", topic:"Association rules", name:"Apriori principle (anti-monotone)", f:"∀ X, Y : (X ⊆ Y) ⇒ s(X) ≥ s(Y)", vars:"—", when:"Pruning supersets of infrequent itemsets.", ex:"{D} infrequent → {A,D}, {C,D}, {A,C,D} all pruned.", mist:"It is about support, not confidence." },
+ { id:"f-lift", lec:"l9", topic:"Association rules", name:"Lift and interest", f:"Lift = P(Y | X) / P(Y); &nbsp; I = P(X, Y) / (P(X) P(Y))", vars:"1 independent · &gt; 1 positive · &lt; 1 negative",
+   when:"Checking whether a high-confidence rule is real.", ex:"Tea → Coffee: 0.75 / 0.9 = 0.833 (negative). Newspaper → coffee: 0.4 / 0.4 = 1.0.", mist:"High confidence alone can mislead." },
+ { id:"f-ps", lec:"l9", topic:"Association rules", name:"Piatetsky-Shapiro and φ-coefficient", f:"PS = P(X, Y) − P(X)P(Y); &nbsp; φ = [P(X, Y) − P(X)P(Y)] / √(P(X)[1 − P(X)] P(Y)[1 − P(Y)])", vars:"0 when independent", when:"Statistical-dependence measures.", ex:"Newspaper/coffee: 0.08 − 0.2 × 0.4 = 0.", mist:"—" },
+ { id:"f-corr2", lec:"l9", topic:"Association rules", name:"Correlation of A and B (slide 74)", f:"Corr(A, B) = P(A ∪ B) / (P(A) P(B))", vars:"P(A ∪ B) = probability a transaction contains both", when:"Strong rule vs interesting rule.", ex:"Games/videos: 0.4 / (0.6 × 0.75) = 0.89 → negative.", mist:"Read A ∪ B as 'both', as in itemsets." },
+ { id:"f-cross", lec:"l9", topic:"Association rules", name:"Cross support and h-confidence", f:"r(X) = min{s(x<sub>1</sub>),…,s(x<sub>d</sub>)} / max{s(x<sub>1</sub>),…,s(x<sub>d</sub>)}; &nbsp; hconf(X) = min conf(X1 → X2)", vars:"X1, X2 partition X", when:"Itemsets mixing very rare and very common items.", ex:"—", mist:"—" },
+ { id:"f-wsup", lec:"l9", topic:"Association rules", name:"Weighted support", f:"wsup(X) = (Σ weights of items in X) × σ(X) / N", vars:"weights from item profit", when:"Rules with weighted items.", ex:"{B, E}: (0.3 + 0.9) × 5/7 = 0.86.", mist:"—" },
+ { id:"f-assoc", lec:"l9", topic:"Association rules", name:"Lab check: support, confidence, lift", add:true, f:"conf(X→Y) = sup(X ∪ Y) / sup(X); &nbsp; lift = conf / sup(Y)", vars:"sup = fraction of transactions",
+   when:"Quick check on any transaction table.", ex:"{Coke}→{Milk} on Lecture 1's 4 baskets: sup 0.5, conf 1.0, lift 2.0.", mist:"Lift 1 = independent." }
 ];
 
 DM.algorithms = [
@@ -89,8 +99,10 @@ DM.algorithms = [
    steps:["label points core (≥ MinPts within Eps), border, noise","remove noise","connect core points within Eps","attach border points to a core neighbor's cluster"], cx:"O(n²) naive", pros:"Arbitrary shapes, handles noise, no k", cons:"Varying densities, high dimensions, parameter choice" },
  { id:"a-snn", lec:"l8", name:"SNN clustering", input:"Similarity matrix, k, Eps, MinPts", output:"Clusters + noise",
    steps:["similarity matrix","sparsify: keep k nearest","build shared-nearest-neighbor graph","SNN density per point","core points (density ≥ MinPts)","cluster core points within Eps","discard noise","assign the rest to nearest core point"], cx:"Dominated by k-NN search", pros:"Varying density, high dimensions", cons:"More parameters" },
- { id:"a-apr", lec:"l9", name:"Apriori (my addition)", input:"Transactions, minSup, minConf", output:"Frequent itemsets, rules",
-   steps:["frequent 1-itemsets","join to (k+1)-candidates; prune those with an infrequent subset","count support; keep frequent","generate rules above minConf"], cx:"Many candidate scans", pros:"Simple", cons:"Slow; FP-Growth avoids candidates" }
+ { id:"a-apr", lec:"l9", name:"Apriori", input:"Transactions, minsup (and minconf for rules)", output:"Frequent itemsets, rules",
+   steps:["k = 1: find frequent 1-itemsets","generate candidate (k+1)-itemsets from frequent k-itemsets","prune candidates with an infrequent subset (apriori principle)","scan the DB to count support; drop infrequent candidates","repeat until no new frequent itemsets; then build rules from each frequent itemset (binary partitions) above minconf"], cx:"Many DB scans; candidate generation is the bottleneck", pros:"Simple; pruning by anti-monotone support", cons:"Repeated scans; huge candidate sets (2^d)" },
+ { id:"a-fp", lec:"l9", name:"FP-Growth", input:"Transactions, minsup", output:"Frequent itemsets",
+   steps:["scan 1: count items, keep frequent ones, sort by descending frequency","scan 2: filter and reorder each transaction, insert into the FP-tree (shared prefixes add counts; header table links nodes)","for each frequent item bottom-up: collect its prefix paths (conditional pattern base)","build its conditional FP-tree and mine it recursively (pattern growth)"], cx:"Two DB scans; no candidate generation", pros:"Compressed DB, divide and conquer, fast", cons:"Tree must fit in memory (my addition)" }
 ];
 
 DM.comparisons = [
@@ -111,6 +123,9 @@ DM.comparisons = [
  { title:"RNN vs Transformer", lec:"l5", html:`<table><thead><tr><th></th><th>RNN</th><th>Transformer</th></tr></thead><tbody>
 <tr><td>Order</td><td>Strictly sequential</td><td>All tokens at once (parallel)</td></tr><tr><td>Long range</td><td>Struggles</td><td>Any pair in one step</td></tr>
 <tr><td>Mechanism</td><td>Hidden-state memory</td><td>Self-attention</td></tr><tr><td>Cost</td><td>Slow recurrence</td><td>Grows with n²</td></tr></tbody></table>` },
+ { title:"Apriori vs FP-Growth", lec:"l9", html:`<table><thead><tr><th></th><th>Apriori</th><th>FP-Growth</th></tr></thead><tbody>
+<tr><td>Candidates</td><td>Generate and test</td><td>None</td></tr><tr><td>DB scans</td><td>One per itemset length</td><td>Two</td></tr>
+<tr><td>Data structure</td><td>Candidate lists (hash tree)</td><td>Compressed FP-tree + header table</td></tr><tr><td>Strategy</td><td>Level-wise, breadth-first</td><td>Divide and conquer, pattern growth</td></tr></tbody></table>` },
  { title:"Clustering methods", lec:"l8", html:`<table><thead><tr><th>Method</th><th>Needs</th><th>Shapes</th><th>Noise / outliers</th><th>Main weakness</th></tr></thead><tbody>
 <tr><td>K-means</td><td>k</td><td>Globular</td><td>Sensitive</td><td>Sizes, densities, shapes; init</td></tr>
 <tr><td>K-medoids</td><td>k</td><td>Globular</td><td>Robust</td><td>Slow (PAM)</td></tr>
@@ -166,7 +181,15 @@ DM.glossary = [
  ["SNN","Shared nearest neighbor: edge weight = number of shared neighbors."],
  ["Silhouette","1 − a/b: cohesion vs separation for a point."],
  ["Grubbs' test","Univariate normal test removing one outlier at a time."],
- ["Support / confidence / lift","Itemset frequency / rule reliability / association strength (my addition)."]
+ ["Support / confidence","Fraction of transactions containing X ∪ Y / how often Y appears when X does."],
+ ["Frequent itemset","An itemset whose support ≥ minsup."],
+ ["Apriori principle","Subsets of a frequent itemset are frequent (anti-monotone support)."],
+ ["Maximal frequent itemset","Frequent, with no frequent immediate superset."],
+ ["Closed itemset","No immediate superset has the same support."],
+ ["FP-tree","Compressed prefix tree of frequency-sorted transactions used by FP-Growth."],
+ ["Lift / interest","P(Y|X)/P(Y) = P(X,Y)/(P(X)P(Y)); 1 means independent."],
+ ["Co-occurrence vs causality","Appearing together vs cause and effect; association rules show co-occurrence."],
+ ["Simpson's paradox","A hidden variable makes a relationship vanish or reverse."]
 ];
 
 /* seeds from your ntu cool quiz scores; app copies these into your weak list on first run */
@@ -183,6 +206,6 @@ DM.weakSeeds = [
  { lec:"l5", topic:"BERT design", note:"Designs of BERT 0.2 / 0.4" }
 ];
 
-DM.memorize = ["Attribute-type operations table","Z values 1.96 (95%), 2.58 (99%), 1.65 (90%), 2.33 (98%)","BERT sizes 12/768/12 vs 24/1024/16","MLM 15% → 80/10/10; NSP 50/50","TextRank d = 0.85; BM25 k = 1.2","K-means complexity O(n·K·I·d)","Hearst patterns","Model timeline years (Transformer 2017, BERT 2019, GPT-3 2020, ChatGPT 2022)","Story facts: ID3 1986, Breiman 2001, perceptron 1957, XOR 1969, backprop 1986, Neocognitron 1979, AlexNet 2012"];
+DM.memorize = ["Attribute-type operations table","Z values 1.96 (95%), 2.58 (99%), 1.65 (90%), 2.33 (98%)","BERT sizes 12/768/12 vs 24/1024/16","MLM 15% → 80/10/10; NSP 50/50","TextRank d = 0.85; BM25 k = 1.2","K-means complexity O(n·K·I·d)","Hearst patterns","Model timeline years (Transformer 2017, BERT 2019, GPT-3 2020, ChatGPT 2022)","FP-Growth: Han, Pei, Yin, SIGMOD 2000","Story facts: ID3 1986, Breiman 2001, perceptron 1957, XOR 1969, backprop 1986, Neocognitron 1979, AlexNet 2012"];
 DM.understand = ["Why Mahalanobis shrinks correlated directions","Why information gain weights children","Precision vs recall direction in the matrix","Why small test sets give wide intervals","Base-rate effect in Bayes","Why backprop needs different Err for hidden units","Why CNNs beat fully connected nets on images","Why Transformers scale but cost n²","Why LLMs hallucinate (evaluation rewards guessing)","Why K-means fails on sizes/densities/shapes","Why SNN fixes DBSCAN's limits","Why noise affects every clustering method"];
-DM.checklist = ["I can classify any attribute and list its valid operations.","I can choose preprocessing techniques for a described dataset.","I can compute every similarity measure by hand and explain Mahalanobis.","I can build a decision tree split with entropy, Gini and information gain.","I can compute precision, recall, F, micro and macro from a confusion matrix.","I can compute and interpret a confidence interval for accuracy.","I can write Bayes problems in correct P(A | B) notation and solve them.","I can trace one backpropagation step and explain NN and CNN limitations.","I can compute TF-IDF and explain BoW vs Word2Vec.","I can compare RNN, Transformer, BERT and GPT-3 and explain BERT's design.","I can explain the professor's view on LLM abilities, hallucination and RAG.","I can trace LDA Gibbs reassignment and a TextRank score.","I can run K-means by hand and recognize its failure cases in figures.","I can merge clusters with MIN, MAX and group average.","I can label DBSCAN core, border and noise points and explain SNN's steps.","I can compute SSE, BSS and silhouette.","I can compute support, confidence and lift.","I have completed at least two full mock exams.","My cheat sheet is written."];
+DM.checklist = ["I can classify any attribute and list its valid operations.","I can choose preprocessing techniques for a described dataset.","I can compute every similarity measure by hand and explain Mahalanobis.","I can build a decision tree split with entropy, Gini and information gain.","I can compute precision, recall, F, micro and macro from a confusion matrix.","I can compute and interpret a confidence interval for accuracy.","I can write Bayes problems in correct P(A | B) notation and solve them.","I can trace one backpropagation step and explain NN and CNN limitations.","I can compute TF-IDF and explain BoW vs Word2Vec.","I can compare RNN, Transformer, BERT and GPT-3 and explain BERT's design.","I can explain the professor's view on LLM abilities, hallucination and RAG.","I can trace LDA Gibbs reassignment and a TextRank score.","I can run K-means by hand and recognize its failure cases in figures.","I can merge clusters with MIN, MAX and group average.","I can label DBSCAN core, border and noise points and explain SNN's steps.","I can compute SSE, BSS and silhouette.","I can compute support, confidence, lift and interest, and spot a misleading high-confidence rule.","I can build an FP-tree and explain why sorting helps.","I can tell maximal from closed itemsets.","I have completed at least two full mock exams.","My cheat sheet is written."];
