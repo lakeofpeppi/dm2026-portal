@@ -325,7 +325,10 @@ N = 100: 2·100·0.8 = 160; Z<sup>2</sup> = 3.8416; inside root 3.8416 + 320 −
 Lower = (160 + 3.84 − 16.14) / 207.68 = <b>0.711</b>; upper = (163.84 + 16.14)/207.68 = <b>0.867</b> (slide: 0.866).<br>
 Table: N = 50 [0.670, 0.888] · 500 [0.763, 0.833] · 1000 [0.774, 0.824] · 5000 [0.789, 0.811]. Larger N → narrower interval.</div>
 <div class="callout ex"><b>Significance Testing 10/05 quiz setup</b> <span class="tag quiz">Quiz</span>: Honey Times 40% (n = 200), Daily Yesterday 50% (n = 100), 95%.<br>
-Simple interval p ± 1.96√(p(1−p)/n) <span class="tag add">my addition</span>: Honey Times SE = 0.0346 → [33.2%, 46.8%]; Daily Yesterday SE = 0.05 → [40.2%, 59.8%]. They overlap, so the difference is <b>not significant</b>.</div>`},
+<b>Professor's method (formula sheet of the mock final, Q4.2):</b> build an interval around the <i>difference</i> and check whether it contains 0.
+<div class="fx">d = |p<sub>1</sub> − p<sub>2</sub>| · σ<sup>2</sup> = p<sub>1</sub>(1 − p<sub>1</sub>)/n<sub>1</sub> + p<sub>2</sub>(1 − p<sub>2</sub>)/n<sub>2</sub> · d<sub>t</sub> = d ± Z<sub>α/2</sub> · σ</div>
+d = |0.40 − 0.50| = 0.10; σ<sup>2</sup> = 0.4·0.6/200 + 0.5·0.5/100 = 0.0012 + 0.0025 = 0.0037 → σ = 0.0608; d<sub>t</sub> = 0.10 ± 1.96 × 0.0608 = 0.10 ± 0.119 = <b>[−0.019, 0.219]</b>. The interval <b>contains 0</b>, so the difference is <b>not significant</b>.<br>
+<span class="small">Quick check I used before <span class="tag add">my addition</span>: each poll's own interval, Honey Times [33.2%, 46.8%] and Daily Yesterday [40.2%, 59.8%], overlap. Same answer here, but overlap is only a rough check (two intervals can overlap slightly while the difference is still significant), so on the exam use the difference method above.</span></div>`},
 { id: "overfit", title: "Underfitting, overfitting and pruning", html: `
 <figure><img src="img/q_overfit.jpg" alt="Overfitting curve" loading="lazy"><figcaption><span class="tag quiz">Quiz</span> Training error keeps falling as nodes increase; test error falls, then rises after about 100 nodes. A (left) = underfitting, B (right) = overfitting.</figcaption></figure>
 <ul><li><b>Underfitting:</b> model too simple; both training and test errors large.</li>
@@ -339,7 +342,7 @@ Simple interval p ± 1.96√(p(1−p)/n) <span class="tag add">my addition</span
 <ul><li>Q1 overfitting region: <b>B</b> (underfitting = A).</li><li>Q2 causes: <b>noise, training set too small, memorizing too well, too many parameters</b>. Not "testing size too huge" (you ticked it) or "deep learning".</li></ul>
 <h4>After-Class Exercise on Significance Testing of 10/05 <span class="tag quiz">Quiz</span> 0 / 0.1</h4>
 <p>Election on November 28, 2026. Honey Times: Candidate Safer at 40% (survey of 200). Daily Yesterday: 50% (survey of 100). Both at 95% confidence.</p>
-<ul><li>"Based on significance testing, can we conclude Candidate Safer has a higher support rate in Honey Times compared to Daily Yesterday?" → <b>False</b> (you answered True). The intervals [33.2%, 46.8%] and [40.2%, 59.8%] overlap, so neither poll shows a significantly different support rate.</li></ul>
+<ul><li>"Based on significance testing, can we conclude Candidate Safer has a higher support rate in Honey Times compared to Daily Yesterday?" → <b>False</b> (you answered True). Difference interval: d = 0.10, σ = √(0.0012 + 0.0025) = 0.0608, d<sub>t</sub> = 0.10 ± 0.119 = [−0.019, 0.219]. It contains 0, so the support rates are not significantly different (and 40% isn't higher anyway).</li></ul>
 <h4>After Class Exercises of 10/05 <span class="tag quiz">Quiz</span> 0.13 / 0.2</h4>
 <ul><li>Top three complications in classification tasks: <b>class imbalance, model interpretability, noise and outliers</b>. Not algorithm choice (you ticked it), not parameter tuning.</li>
 <li>Match (all correct): medical diagnosis needs to understand the model's reasoning → <b>model interpretability</b>; fine-tuning parameters → <b>parameter tuning</b>; poor lighting or occlusion in images → <b>noise and outliers</b>; unsure whether to use deep learning or SVM → <b>algorithm choice</b>; fraud much rarer than legitimate transactions → <b>class imbalance</b>.</li></ul>

@@ -11,7 +11,7 @@ const VIEW = $("#view");
 const KEY = "dm2026-portal-v1";
 
 /* ---------- state ---------- */
-const blank = () => ({ v: 1, done: {}, visited: {}, current: "l1a", bookmarks: {}, difficult: {}, revise: {}, attempts: {}, wrong: {}, scores: [], checks: {}, updatedAt: 0, seeded: false });
+const blank = () => ({ v: 1, done: {}, visited: {}, current: "l1a", bookmarks: {}, difficult: {}, revise: {}, attempts: {}, wrong: {}, scores: [], checks: {}, updatedAt: 0, seeded: false, atlas: { status: {}, explored: {}, wrong: {}, confused: {} } });
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) { /* storage blocked: run in memory */ }
 // first run: copy the weak topics from the ntu cool quiz scores
@@ -43,6 +43,10 @@ function merge(a, b) {
   out.attempts = Object.assign({}, a.attempts); Object.entries(b.attempts || {}).forEach(([k, v]) => { if (!out.attempts[k] || v.ts > out.attempts[k].ts) out.attempts[k] = v; });
   const seen = new Set(); out.scores = [...(a.scores || []), ...(b.scores || [])].filter(s => !seen.has(s.ts) && seen.add(s.ts)).sort((x, y) => x.ts - y.ts);
   out.current = (b.updatedAt || 0) > (a.updatedAt || 0) ? b.current : a.current;
+  // atlas progress: keep both sides; for status the newer copy wins, missed counts take the larger number
+  const aa = a.atlas || {}, ba = b.atlas || {}, newer = (b.updatedAt || 0) > (a.updatedAt || 0);
+  out.atlas = { status: newer ? Object.assign({}, aa.status, ba.status) : Object.assign({}, ba.status, aa.status), explored: Object.assign({}, aa.explored, ba.explored), wrong: {}, confused: {} };
+  ["wrong", "confused"].forEach(k => [aa[k] || {}, ba[k] || {}].forEach(m => Object.entries(m).forEach(([x, v]) => out.atlas[k][x] = Math.max(v, out.atlas[k][x] || 0))));
   return out;
 }
 let linked = false;
@@ -99,10 +103,10 @@ function qStats(filter) {
 const openWrong = () => Object.keys(S.wrong).filter(id => !S.wrong[id].fixed && Q.find(q => q.id === id));
 
 /* ---------- navigation chrome ---------- */
-const NAV = [["home", "⌂", "Dashboard"], ["library", "❒", "Lecture library"], ["formulas", "Σ", "Formulas & algorithms"], ["practice", "✎", "Practice & quiz"], ["weak", "!", "Weak topics & progress"], ["revision", "★", "Final revision"], ["sync", "⇅", "Save, sync & export"]];
+const NAV = [["home", "⌂", "Dashboard"], ["library", "❒", "Lecture library"], ["formulas", "Σ", "Formulas & algorithms"], ["atlas", "◈", "Data Mining Atlas"], ["practice", "✎", "Practice & quiz"], ["weak", "!", "Weak topics & progress"], ["revision", "★", "Final revision"], ["sync", "⇅", "Save, sync & export"]];
 function navHTML(cur) {
   const lid = cur.startsWith("lec-") ? cur.slice(4) : "";
-  return `<a class="brand" href="#home"><i></i>DM2026 Study Portal</a><nav>${NAV.map(n => `<a href="#${n[0]}" class="${cur === n[0] ? "on" : ""}"><span aria-hidden="true">${n[1]}</span>${n[2]}</a>`).join("")}</nav>
+  return `<a class="brand" href="#home"><i></i>DM2026 Study Portal</a><nav>${NAV.map(n => `<a href="#${n[0]}" class="${cur === n[0] || (n[0] === "atlas" && cur.startsWith("atlas-")) ? "on" : ""}"><span aria-hidden="true">${n[1]}</span>${n[2]}</a>`).join("")}</nav>
   <div class="grp">Lectures</div><nav class="lec">${L.map(l => `<a href="#lec-${l.id}" class="${lid === l.id ? "on" : ""}"><span class="dot ${S.done[l.id] ? "done" : S.current === l.id ? "cur" : ""}"></span>${esc(l.code)} · ${esc(l.title)}</a>`).join("")}</nav>
   <p class="small muted" style="margin:18px 10px 0">${esc(syncNote)}</p>`;
 }
@@ -115,11 +119,14 @@ drawer.addEventListener("click", e => { if (e.target.dataset.close !== undefined
 
 /* ---------- router (plain #name hashes only) ---------- */
 let scrollTarget = null;
+const atlasCtx = { get S() { return S; }, save, go: (h, t) => go(h, t), esc, toast: m => toast(m), VIEW, lecById };
 function go(hash, target) { scrollTarget = target || null; if (location.hash === "#" + hash) route(); else location.hash = hash; }
 function route(keepScroll) {
   const h = (location.hash || "#home").slice(1) || "home";
   const y = window.scrollY;
   if (h.startsWith("lec-") && lecById(h.slice(4))) viewLecture(h.slice(4));
+  // the atlas lives in its own file (atlas.js); hand it the portal's helpers so it shares state and sync
+  else if (h.startsWith("atlas") && window.Atlas) window.Atlas.view(h, atlasCtx);
   else ({ home: viewHome, library: viewLibrary, formulas: viewFormulas, practice: viewPractice, weak: viewWeak, revision: viewRevision, sync: viewSync }[h] || viewHome)();
   $$("#tabbar a").forEach(a => a.classList.toggle("on", a.dataset.r === h || (h.startsWith("lec-") && a.dataset.r === "library")));
   renderRail();
@@ -196,6 +203,7 @@ function viewLecture(id) {
     <p>${esc(l.summary)}</p>
     <div class="row"><button class="btn ${S.done[id] ? "" : "pri"}" id="doneBtn" aria-pressed="${!!S.done[id]}">${S.done[id] ? "✓ Completed" : "Mark lecture completed"}</button>
     <button class="btn" id="openAll">Expand all</button><button class="btn" id="closeAll">Collapse all</button></div>
+    ${window.Atlas && window.Atlas.forLecture(id).length ? `<p class="small" style="margin:12px 0 0"><b>In the Atlas:</b> ${window.Atlas.forLecture(id).filter(n => n.k === "algorithm" || n.k === "family").map(n => `<a href="#atlas-n-${n.id}">${esc(n.n)}</a>`).join(" · ") || `<a href="#atlas">open the map</a>`}</p>` : ""}
     <nav class="chips" style="margin-top:12px" aria-label="Sections">${l.sections.map(s => `<a class="chip" href="#lec-${id}" data-jump="${id}-${s.id}">${esc(s.title)}</a>`).join("")}<a class="chip" href="#lec-${id}" data-jump="${id}-practice">Practice</a></nav>
   </div>
   ${l.sections.map((s, k) => { const key = id + ":" + s.id;
@@ -490,11 +498,12 @@ const IDX = [];
 L.forEach(l => l.sections.forEach(s => IDX.push({ kind: "Lecture " + l.code, title: s.title, text: strip(s.html), go: () => go("lec-" + l.id, l.id + "-" + s.id) })));
 DM.formulas.forEach(f => IDX.push({ kind: "Formula", title: f.name, text: strip([f.f, f.vars, f.when, f.ex].join(" ")), go: () => { ff = { q: "", topic: "" }; go("formulas", f.id); } }));
 DM.algorithms.forEach(a => IDX.push({ kind: "Algorithm", title: a.name, text: a.steps.join(" "), go: () => go("formulas", a.id) }));
+if (window.Atlas) window.Atlas.nodes.forEach(n => IDX.push({ kind: "Atlas concept", title: n.n, text: n.d || "", go: () => go("atlas-n-" + n.id) }));
 DM.glossary.forEach(g => IDX.push({ kind: "Glossary", title: g[0], text: g[1], go: () => go("revision", "rv-gloss") }));
 Q.forEach(q => IDX.push({ kind: "Question · " + (lecById(q.lec) || {}).code, title: q.prompt.slice(0, 90), text: q.prompt, go: () => { pf = { lec: q.lec, sub: q.sub, type: "", diff: "", src: "", only: "", kw: q.prompt.slice(0, 40), size: pf.size }; currentSet = null; go("practice", null); } }));
 const ov = $("#overlay"), si = $("#sInput"), sr = $("#sRes");
 let hits = [], selI = 0;
-function openSearch() { ov.classList.add("open"); si.value = ""; sr.innerHTML = `<p class="muted small" style="padding:10px">Type at least 2 letters. Searches every lecture section, formula, algorithm, glossary term and question.</p>`; setTimeout(() => si.focus(), 30); }
+function openSearch() { ov.classList.add("open"); si.value = ""; sr.innerHTML = `<p class="muted small" style="padding:10px">Type at least 2 letters. Searches every lecture section, formula, algorithm, atlas concept, glossary term and question.</p>`; setTimeout(() => si.focus(), 30); }
 function closeSearch() { ov.classList.remove("open"); }
 function snippet(t, q) { const i = t.toLowerCase().indexOf(q); if (i < 0) return esc(t.slice(0, 110)); const a = Math.max(0, i - 50); return (a ? "…" : "") + esc(t.slice(a, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length, i + q.length + 70)) + "…"; }
 si.oninput = () => {

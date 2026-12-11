@@ -53,7 +53,7 @@ DM.questions.push(
 /* ===== 2: Significance Testing 10/05 (p.3) ===== */
 { id:"nsig-1", lec:"l2", sub:"signif", type:"tf", diff:3, src:"Quiz: Significance Testing of 10/05 Q1", ref:P2+" p.3",
   prompt:"An election is scheduled in Taiwan on November 28, 2026. Honey Times reports that Candidate Safer is expected to receive 40% support, based on a survey of 200 individuals. Daily Yesterday reports 50% support, based on a survey of 100 individuals. Both report results at a 95% confidence level. Based on the concept of significance testing, can we conclude that Candidate Safer has a higher support rate in Honey Times compared to Daily Yesterday?",
-  answer:false, explain:"Honey Times: 0.40 ± 1.96√(0.4·0.6/200) = [33.2%, 46.8%]. Daily Yesterday: 0.50 ± 1.96√(0.5·0.5/100) = [40.2%, 59.8%]. The intervals overlap, so no significant difference can be concluded (and 40% isn't even higher)." },
+  answer:false, explain:"Difference interval (professor's method): d = |0.40 − 0.50| = 0.10; σ² = 0.4·0.6/200 + 0.5·0.5/100 = 0.0037 → σ = 0.0608; d ± 1.96σ = [−0.019, 0.219]. It contains 0, so no significant difference can be concluded (and 40% isn't even higher)." },
 /* ===== 2: Limitation of Information Gain (p.23–25) ===== */
 { id:"nig-1", lec:"l2", sub:"gain", type:"multi", diff:3, src:"Quiz: Limitation of Information Gain Q1", ref:P2+" p.23",
   prompt:"What could be the reasons for the information gain of the attribute \"Income\" being 0.03? (Use the 14-record buys_computer table in Lecture 2 → Information gain.) Income: high 2 yes/2 no, low 3/1, medium 4/2.",
